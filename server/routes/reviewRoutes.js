@@ -1,11 +1,14 @@
 const express = require('express');
-const { createReview, getMovieReviews, deleteReview, getUserReviews, updateReview } = require('../controllers/reviewController');
-const { protect } = require('../middleware/authMiddleware');
+const { createReview, getMovieReviews, deleteReview, getUserReviews, updateReview, getAllReviews } = require('../controllers/reviewController');
+const { protect, admin } = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
 router.route('/')
   .post(protect, createReview);
+
+router.route('/all')
+  .get(protect, admin, getAllReviews);
 
 router.route('/user')
   .get(protect, getUserReviews);

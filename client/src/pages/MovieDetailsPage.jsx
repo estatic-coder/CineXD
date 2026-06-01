@@ -4,6 +4,7 @@ import axios from 'axios';
 import { Star, Calendar, User as UserIcon, ChevronLeft } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import { toast } from 'react-toastify';
+import { tmdbImg } from '../utils/tmdb';
 
 const S = {
   page: {
@@ -53,6 +54,7 @@ const MovieDetailsPage = () => {
   const [rating, setRating]   = useState(5);
   const [reviewText, setReviewText] = useState('');
   const [hoveredStar, setHoveredStar] = useState(0);
+  const [editingReviewId, setEditingReviewId] = useState(null);
 
   useEffect(() => {
     Promise.all([
@@ -68,15 +70,28 @@ const MovieDetailsPage = () => {
     e.preventDefault();
     try {
       const config = { headers: { Authorization: `Bearer ${user.token}` } };
-      await axios.post('http://localhost:5000/api/reviews', { movieId: id, rating, reviewText }, config);
-      toast.success('Review submitted!');
+      if (editingReviewId) {
+        await axios.put(`http://localhost:5000/api/reviews/${editingReviewId}`, { rating, reviewText }, config);
+        toast.success('Review updated!');
+      } else {
+        await axios.post('http://localhost:5000/api/reviews', { movieId: id, rating, reviewText }, config);
+        toast.success('Review submitted!');
+      }
       const r = await axios.get(`http://localhost:5000/api/reviews/movie/${id}`);
       setReviews(r.data);
       setReviewText('');
       setRating(5);
+      setEditingReviewId(null);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to submit');
     }
+  };
+
+  const handleEditClick = (review) => {
+    setEditingReviewId(review._id);
+    setRating(review.rating);
+    setReviewText(review.reviewText);
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
   };
 
   if (loading) return (
@@ -128,8 +143,9 @@ const MovieDetailsPage = () => {
               }}
             >
               <img
-                src={movie.poster}
+                src={tmdbImg(movie.poster) || 'https://placehold.co/400x600/0a0a1a/00f5ff?text=NO+POSTER'}
                 alt={movie.title}
+                onError={e => { e.currentTarget.src = 'https://placehold.co/400x600/0a0a1a/00f5ff?text=NO+POSTER'; }}
                 style={{ width: '100%', display: 'block', filter: 'brightness(0.95)' }}
               />
             </div>
@@ -216,7 +232,7 @@ const MovieDetailsPage = () => {
             }}
           >
             <h3 style={{ fontFamily: "'VT323', monospace", fontSize: '1.4rem', letterSpacing: '0.12em', color: 'var(--neon-pink)', textShadow: '0 0 8px var(--neon-pink)', margin: '0 0 24px' }}>
-              WRITE A REVIEW
+              {editingReviewId ? 'EDIT YOUR REVIEW' : 'WRITE A REVIEW'}
             </h3>
             <form onSubmit={handleReviewSubmit}>
               {/* Star picker */}
@@ -253,9 +269,25 @@ const MovieDetailsPage = () => {
                   style={{ resize: 'vertical', fontFamily: "'Poppins', sans-serif", fontSize: '0.9rem' }}
                 />
               </div>
-              <button type="submit" className="btn-neon-pink" style={{ fontSize: '1.1rem' }}>
-                Submit Review
-              </button>
+              <div style={{ display: 'flex', gap: 12 }}>
+                <button type="submit" className="btn-neon-pink" style={{ fontSize: '1.1rem' }}>
+                  {editingReviewId ? 'Update Review' : 'Submit Review'}
+                </button>
+                {editingReviewId && (
+                  <button
+                    type="button"
+                    className="btn-neon-cyan"
+                    style={{ fontSize: '1.1rem' }}
+                    onClick={() => {
+                      setEditingReviewId(null);
+                      setReviewText('');
+                      setRating(5);
+                    }}
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
             </form>
           </div>
         ) : (
@@ -319,10 +351,38 @@ const MovieDetailsPage = () => {
                 </div>
 
                 {/* Right: review text */}
-                <div style={{ flex: 1, minWidth: 200, borderLeft: '1px solid rgba(200,220,255,0.08)', paddingLeft: 24 }}>
-                  <p style={{ color: 'rgba(220,225,255,0.75)', lineHeight: 1.75, fontSize: '0.95rem', margin: 0 }}>
+                <div style={{ flex: 1, minWidth: 200, borderLeft: '1px solid rgba(200,220,255,0.08)', paddingLeft: 24, position: 'relative' }}>
+                  <p style={{ color: 'rgba(220,225,255,0.75)', lineHeight: 1.75, fontSize: '0.95rem', margin: 0, paddingRight: '60px' }}>
                     {review.reviewText}
                   </p>
+                  {user && user._id === review.userId._id && (
+                    <button
+                      onClick={() => handleEditClick(review)}
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        right: 0,
+                        background: 'transparent',
+                        border: '1px solid var(--neon-cyan)',
+                        color: 'var(--neon-cyan)',
+                        padding: '4px 12px',
+                        fontFamily: "'VT323', monospace",
+                        cursor: 'pointer',
+                        fontSize: '0.9rem',
+                        transition: 'all 0.2s'
+                      }}
+                      onMouseEnter={e => {
+                        e.target.style.background = 'var(--neon-cyan)';
+                        e.target.style.color = '#000';
+                      }}
+                      onMouseLeave={e => {
+                        e.target.style.background = 'transparent';
+                        e.target.style.color = 'var(--neon-cyan)';
+                      }}
+                    >
+                      EDIT
+                    </button>
+                  )}
                 </div>
               </div>
             ))}

@@ -1,6 +1,6 @@
 import React, { useContext, useState, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Clapperboard, LogOut, User, Search, X, Film } from 'lucide-react';
+import { Clapperboard, LogOut, User, Search, X, Film, ShieldAlert } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 
 const Navbar = ({ onSearch }) => {
@@ -174,6 +174,14 @@ const Navbar = ({ onSearch }) => {
             <Film size={14} style={{ marginRight: 6 }} />
             Films
           </NavLink>
+
+          {/* Admin Panel link – only visible to admins */}
+          {user?.role === 'admin' && (
+            <NavLink to="/admin" active={location.pathname === '/admin'}>
+              <ShieldAlert size={14} style={{ marginRight: 6, color: 'var(--neon-pink)' }} />
+              Admin
+            </NavLink>
+          )}
 
           {user ? (
             <>

@@ -152,4 +152,18 @@ const updateReview = async (req, res) => {
   }
 };
 
-module.exports = { createReview, getMovieReviews, deleteReview, getUserReviews, updateReview };
+// @desc    Get ALL reviews (admin)
+// @route   GET /api/reviews/all
+// @access  Private/Admin
+const getAllReviews = async (req, res) => {
+  try {
+    const reviews = await Review.find({})
+      .populate('userId', 'name email')
+      .populate('movieId', 'title');
+    res.json(reviews);
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+module.exports = { createReview, getMovieReviews, deleteReview, getUserReviews, updateReview, getAllReviews };

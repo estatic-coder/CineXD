@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Star } from 'lucide-react';
+import { tmdbImg } from '../utils/tmdb';
 
 const MovieCard = ({ movie }) => {
   return (
@@ -9,8 +10,9 @@ const MovieCard = ({ movie }) => {
         {/* Poster */}
         <div style={{ position: 'relative', aspectRatio: '2/3', overflow: 'hidden', background: '#000' }}>
           <img
-            src={movie.poster || 'https://via.placeholder.com/400x600?text=No+Poster'}
+            src={tmdbImg(movie.poster) || 'https://placehold.co/400x600/0a0a1a/00f5ff?text=NO+POSTER'}
             alt={movie.title}
+            onError={e => { e.currentTarget.src = 'https://placehold.co/400x600/0a0a1a/00f5ff?text=NO+POSTER'; }}
             style={{
               width: '100%',
               height: '100%',

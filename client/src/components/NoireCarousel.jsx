@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './NoireCarousel.css';
+import { tmdbImg } from '../utils/tmdb';
 
 const AUTO_ADVANCE_MS = 5000;  // auto-slide every 5 s
 
@@ -80,9 +81,9 @@ const NoireCarousel = ({ movies }) => {
         {movies.map((movie) => (
           <div className="item" key={movie._id + Math.random()}>
             <img
-              src={movie.poster}
+              src={tmdbImg(movie.poster)}
               alt={movie.title}
-              onError={e => { e.target.src = 'https://via.placeholder.com/400x600/0d0d1a/00f5ff?text=CINE+XD'; }}
+              onError={e => { e.target.src = 'https://placehold.co/400x600/0d0d1a/00f5ff?text=CINE+XD'; }}
             />
 
             {/* ── Introduce panel ───────────────────────────── */}

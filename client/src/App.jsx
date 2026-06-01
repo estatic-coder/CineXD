@@ -8,6 +8,7 @@ import RegisterPage from './pages/RegisterPage';
 import MoviesPage from './pages/MoviesPage';
 import MovieDetailsPage from './pages/MovieDetailsPage';
 import ProfilePage from './pages/ProfilePage';
+import AdminDashboard from './pages/AdminDashboard';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import './App.css';
@@ -44,6 +45,7 @@ function App() {
           <Route path="/movies"     element={<MoviesPage searchQuery={searchQuery} />} />
           <Route path="/movies/:id" element={<MovieDetailsPage />} />
           <Route path="/profile"    element={<ProfilePage />} />
+          <Route path="/admin"      element={<AdminDashboard />} />
         </Routes>
       </main>
 
